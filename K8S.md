@@ -31,10 +31,10 @@ metadata:
 spec:
   replicas: 1
   template:
-  metadata:
-  labels:
-    app: cloudsql-proxy
-    unit: mycloudsql
+    metadata:
+      labels:
+        app: cloudsql-proxy
+        unit: mycloudsql
   spec:
     containers:
       name: cloudsql-proxy
@@ -54,7 +54,7 @@ spec:
           emptyDir: {}
 ```
 
-**OR** with migrations
+**OR** Using a **Job** with migrations
 ```
 apiVersion: batch/v1
 kind: Job

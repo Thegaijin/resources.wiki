@@ -1,6 +1,124 @@
-### Kubernetes objects
-#### Deployment
+### Commands
+#### Set default cluster
+`gcloud config set container/cluster <cluster-name>`
 
+#### Show set configurations
+`gcloud config list`
+
+#### set cluster context
+`gcloud container clusters get-credentials <clustername> --zone <zone> --project <gcp-project-name>`
+
+#### Creating a service account for working with CloudSQL
+Under Cloud SQL, give the account the `Cloud SQL Client` role to be able to access SQL instances and under Project, give it the `Project Editor` role.
+
+#### Creating user account to be used to access the Cloud SQL instance
+`gcloud sql users create <db-username> cloudsqlproxy~% --instance=[INSTANCE_NAME] --password=<db-username-password>`
+
+#### Creating secrets to allow the GKE application to access the data in the CloudSQL instance
+- Create a secret containing a service account which enables authentication to Cloud SQL
+`kubectl create secret generic cloudsql-instance-credentials --from-file=credentials.json=[_KEY_FILE_PATH]`
+
+#### Creating a secret needed for DB access with the DB user's details
+`kubectl create secret generic cloudsql-db-credentials --from-literal=username=<db-username> --from-literal=password=<db-username-password>`
+
+### Kubernetes objects
+#### CloudSQL Deployment 
+```
+apiVersion: extension/v1beta1
+kind: Deployment
+metadata: 
+  name: cloudsql-proxy
+spec:
+  replicas: 1
+  template:
+  metadata:
+  labels:
+    app: cloudsql-proxy
+    unit: mycloudsql
+  spec:
+    containers:
+      name: cloudsql-proxy
+      image: gcr.io/cloudsql-docker/gce-proxy:1.13
+      command: ["/cloud_sql_proxy",
+            "-instances={{ INSTANCE_CONNECTION_NAME }}=tcp:5432",
+            "-credential_file=/secrets/cloudsql/credentials.json"]
+       volumeMounts:
+         - name: cloudsql-instance-credentials
+           mountPath: /secrets/cloudsql
+           readOnly: true
+       volumes:
+        - name: cloudsql-instance-credentials
+          secret:
+            secretName: cloudsql-instance-credentials
+        - name: tmp-pod
+          emptyDir: {}
+```
+
+**OR** with migrations
+```
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: "{{ PROJECT_NAME }}-{{ NAMESPACE }}"
+  namespace: "{{ NAMESPACE }}"
+spec:
+  template:
+    metadata:
+      name: "{{ PROJECT_NAME }}-{{ NAMESPACE }}"
+    spec:
+      volumes:
+        - name: cloudsql-instance-credentials
+          secret:
+            secretName: cloudsql-instance-credentials
+        - name: tmp-pod
+          emptyDir: {}
+      containers:
+        - name: cloudsql-proxy
+          image: gcr.io/cloudsql-docker/gce-proxy:1.13
+          command: ["sh", "-c"]
+          args:
+            - |
+              /cloud_sql_proxy -instances={{ INSTANCE_CONNECTION_NAME }}=tcp:5432 -credential_file=/secrets/cloudsql/credentials.json -log_debug_stdout=true &
+              CHILD_PID=$!
+              (while true; do echo "waiting for termination file"; if [[ -f "/tmp/pod/main-terminated" ]]; then kill $CHILD_PID; echo "Killed $CHILD_PID as the main container terminated."; fi; sleep 1; done) &
+              wait $CHILD_PID
+              if [[ -f "/tmp/pod/main-terminated" ]]; then exit 0; echo "Job completed. Exiting..."; fi
+          securityContext:
+            runAsUser: 2  # non-root user
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: cloudsql-instance-credentials
+              mountPath: /secrets/cloudsql
+              readOnly: true
+            - name: tmp-pod
+              mountPath: /tmp/pod
+        - name: "{{ PROJECT_NAME }}-{{ NAMESPACE }}"
+          image: gcr.io/{{ GCP_PROJECT_ID }}/{{ PROJECT_NAME }}:{{ IMG_TAG }}
+          command: ["sh", "-c"]
+          args:
+            - |
+              trap "touch /tmp/pod/main-terminated" EXIT
+              yarn db:migrate
+          volumeMounts:
+            - name: tmp-pod
+              mountPath: /tmp/pod
+          env:
+            - name: DATABASE_URL
+              value: "{{ DATABASE_URL }}"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-db-credentials
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-db-credentials
+                  key: password
+      restartPolicy: Never
+```
+
+#### Deployment
 ```apiVersion: apps/v1
 kind: Deployment
 metadata:

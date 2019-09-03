@@ -53,6 +53,19 @@ spec:
         - name: tmp-pod
           emptyDir: {}
 ```
+#### CloudSQL Service
+```
+apiVersion: v1
+kind: service
+metadata:
+name: cloudsql-service
+spec:
+  ports:
+  - port: 5432
+    name: cloudsql
+  selector:
+    unit: mycloudsql
+```
 
 **OR** Using a **Job** with migrations
 ```
@@ -204,3 +217,25 @@ spec:
           serviceName: <Name of service managing the deployment>
           servicePort: 80
 ```
+
+#### Docker GCR commands
+`gcloud auth configure-docker`
+`gcloud docker -- push <gcr.io/project-name/<image-name>`
+- Using the json key
+`docker login -u _json_key -p "$(cat keyfile.json)" https://gcr.io`
+
+#### Context commands
+`kubectl config get-contexts`
+`kubectl config current-context`
+`kubectl config use-context <cluster-name>`
+
+#### Pods commands
+`kubectl get pods — namespace=<name-of-namespace>`
+`kubectl get pods`
+`kubectl describe pod <pod-name>`
+`kubectl describe pod <pod-name> -o wide`
+`kubectl get deployments`
+`kubectl exec -it <pod-name> bash`
+
+#### Service commands
+`kubectl get services`

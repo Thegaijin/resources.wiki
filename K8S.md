@@ -194,6 +194,35 @@ spec:
             secretName: cloudsql-instance-credentials 
 ```
 
+#### Service
+```
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: <service-label>
+  name: <service-name>
+spec:
+  ports:
+  - name: 80-80
+    port: 80
+    protocol: TCP
+    targetPort: <port-app-is-running-on>
+  selector:
+    app: <deployment-label>
+  type: ClusterIP
+```
+
+### When setting up an Nginx ingress LB, we need to create the Ingress in the cluster
+If you're using GKE you need to initialize your user as a cluster-admin with the following command: 
+```kubectl create clusterrolebinding cluster-admin-binding \
+  --clusterrole cluster-admin \
+  --user $(gcloud config get-value account)
+```
+
+This command is required irrespective of the deployment platform
+`kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress nginx/master/deploy/static/mandatory.yaml
+`
 #### Nginx Ingress
 
 ```apiVersion: networking.k8s.io/v1beta1
@@ -217,6 +246,7 @@ spec:
           serviceName: <Name of service managing the deployment>
           servicePort: 80
 ```
+More information on working with the nginx-ingress can be found [here](https://kubernetes.github.io/ingress-nginx/deploy/) 
 
 #### Docker GCR commands
 `gcloud auth configure-docker`

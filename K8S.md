@@ -144,16 +144,42 @@ spec:
         name: api
         imagePullPolicy: Always
         command:
-        - add
-        - commands
-        - here
+          - add
+          - commands
+          - here
         ports:
-        - containerPort: <port application is running on>
+          - containerPort: <port application is running on>
         env:
         - name: <variable name>
           value: <variable value>
+        - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: cloudsql-db-credentials
+                key: username
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: cloudsql-db-credentials
+                key: password
+        # Given a setup where migrations are run in a side car via cloudsql proxy
+        - name: cloudsql-proxy
+          image: gcr.io/cloudsql-docker/gce-proxy:1.13
+          command: ["/cloud_sql_proxy",
+                    "-instances={{ INSTANCE_CONNECTION_NAME }}=tcp:5432",
+                    "-credential_file=/secrets/cloudsql/credentials.json"]
+          securityContext:
+            runAsUser: 2
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: cloudsql-instance-credentials
+              mountPath: /secrets/cloudsql
+              readOnly: true
+      volumes:
+        - name: cloudsql-instance-credentials
+          secret:
+            secretName: cloudsql-instance-credentials 
 ```
-
 
 #### Nginx Ingress
 

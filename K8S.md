@@ -5,6 +5,17 @@
 #### Show set configurations
 `gcloud config list`
 
+#### List service accounts
+`gcloud auth list``
+
+#### Set gcloud account to use
+`gcloud config set account <service-account>`
+
+#### Activate service account
+`gcloud auth activate-service-account --project=<project-name> --key-file <path to key file>.`
+
+`gcloud auth activate-service-account --key-file <path to key file>.`
+
 #### set cluster context
 `gcloud container clusters get-credentials <clustername> --zone <zone> --project <gcp-project-name>`
 
@@ -229,7 +240,8 @@ This command is required irrespective of the deployment platform
 `
 #### Nginx Ingress
 
-```apiVersion: networking.k8s.io/v1beta1
+```
+apiVersion: networking.k8s.io/v1beta1
 kind: Ingress
 metadata:
   name: ingress

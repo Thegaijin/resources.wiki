@@ -215,12 +215,14 @@ spec:
 
 ### When setting up an Nginx ingress LB, we need to create the Ingress in the cluster
 If you're using GKE you need to initialize your user as a cluster-admin with the following command: 
+
 ```kubectl create clusterrolebinding cluster-admin-binding \
   --clusterrole cluster-admin \
   --user $(gcloud config get-value account)
 ```
 
 This command is required irrespective of the deployment platform
+
 `kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress nginx/master/deploy/static/mandatory.yaml
 `
 #### Nginx Ingress

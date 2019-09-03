@@ -27,7 +27,8 @@ spec:
         - containerPort: <port application is running on>
         env:
         - name: <variable name>
-          value: <variable value>```
+          value: <variable value>
+```
 
 
 #### Nginx Ingress
@@ -51,4 +52,5 @@ spec:
       paths:
       - backend:
           serviceName: <Name of service managing the deployment>
-          servicePort: 80```
+          servicePort: 80
+```

@@ -1,6 +1,7 @@
 ### Kubernetes objects
 #### Deployment
-`apiVersion: apps/v1
+
+```apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api
@@ -26,11 +27,12 @@ spec:
         - containerPort: <port application is running on>
         env:
         - name: <variable name>
-          value: <variable value>`
+          value: <variable value>```
 
 
 #### Nginx Ingress
-`apiVersion: networking.k8s.io/v1beta1
+
+```apiVersion: networking.k8s.io/v1beta1
 kind: Ingress
 metadata:
   name: ingress
@@ -49,4 +51,4 @@ spec:
       paths:
       - backend:
           serviceName: <Name of service managing the deployment>
-          servicePort: 80`
+          servicePort: 80```

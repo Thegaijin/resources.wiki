@@ -249,3 +249,17 @@ spec:
 
 #### Service commands
 `kubectl get services`
+
+#### Kubernetes commands without yaml files
+
+- Create deployment
+
+`kubectl run <deployment-name> --image=<image-to-use> --port=<app-port>`
+
+- Create Service
+
+`kubectl expose deployment <deployment-name> --type=NodePort`
+
+- Scale Deployment
+
+`kubectl scale --replicas=<no-of-replicas> deployment/<deployment-name>`

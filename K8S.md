@@ -138,7 +138,8 @@ spec:
 ```
 
 #### Deployment
-```apiVersion: apps/v1
+```
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api
@@ -216,7 +217,8 @@ spec:
 ### When setting up an Nginx ingress LB, we need to create the Ingress in the cluster
 If you're using GKE you need to initialize your user as a cluster-admin with the following command: 
 
-```kubectl create clusterrolebinding cluster-admin-binding \
+```
+kubectl create clusterrolebinding cluster-admin-binding \
   --clusterrole cluster-admin \
   --user $(gcloud config get-value account)
 ```

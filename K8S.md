@@ -92,6 +92,12 @@ spec:
               readOnly: true
             - name: tmp-pod
               mountPath: /tmp/pod
+          volumes:
+            - name: cloudsql-instance-credentials
+              secret:
+                secretName: cloudsql-instance-credentials
+            - name: tmp-pod
+              emptyDir: {}
         - name: "{{ PROJECT_NAME }}-{{ NAMESPACE }}"
           image: gcr.io/{{ GCP_PROJECT_ID }}/{{ PROJECT_NAME }}:{{ IMG_TAG }}
           command: ["sh", "-c"]

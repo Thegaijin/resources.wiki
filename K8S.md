@@ -217,7 +217,7 @@ metadata:
 spec:
   ports:
   - name: 80-80
-    port: 80
+    port: <port-service-is-exposed-on-in-cluster>
     protocol: TCP
     targetPort: <port-app-is-running-on>
   selector:

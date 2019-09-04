@@ -254,13 +254,13 @@ spec:
       paths:
       - backend:
           serviceName: <Name of service managing the deployment>
-          servicePort: 80
+          servicePort: <Port-service-is-exposed-on>
   - host: <domain to be loadbalanced>
     http:
       paths:
       - backend:
           serviceName: <Name of service managing the deployment>
-          servicePort: 80
+          servicePort: <Port-service-is-exposed-on>
 ```
 More information on working with the nginx-ingress can be found [here](https://kubernetes.github.io/ingress-nginx/deploy/) 
 

@@ -304,7 +304,7 @@ More information on working with the nginx-ingress can be found [here](https://k
 
 - Create Service
 
-`kubectl expose deployment <deployment-name> --type=NodePort`
+`kubectl expose deployment <deployment-name> --type=<type of service(NodePort, LoadBalancer)>`
 
 - Scale Deployment
 

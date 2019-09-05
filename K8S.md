@@ -1,4 +1,10 @@
 ### Commands
+#### Create service account
+`gcloud iam service-accounts create <account-name> --display-name "<account-description>"`
+
+#### Download service key
+`gcloud iam service-accounts keys create <project-name> --iam-account <account-name>@$<project-name>.iam.gserviceaccount.com`
+
 #### Set default cluster
 `gcloud config set container/cluster <cluster-name>`
 
@@ -264,6 +270,7 @@ spec:
 ```
 More information on working with the nginx-ingress can be found [here](https://kubernetes.github.io/ingress-nginx/deploy/) 
 
+[Service types](https://gardener.cloud/050-tutorials/content/howto/service-access/)
 #### Docker GCR commands
 `gcloud auth configure-docker`
 
